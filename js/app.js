@@ -307,5 +307,9 @@ function init() {
   console.log('  移动端：左右滑动切换月份 | 长按日期快速添加事件');
 }
 
-// 启动应用
-document.addEventListener('DOMContentLoaded', init);
+// 启动应用（DOMContentLoaded 兜底：如果已触发则直接启动）
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}

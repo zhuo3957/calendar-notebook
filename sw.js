@@ -8,7 +8,6 @@ const CACHE_NAME = 'calendar-notebook-v1';
 const LUNAR_CDN_KEY = '/__lunar_cdn__/lunar.js'; // 虚拟路径，存放 CDN 拉取的最新 lunar.js
 
 const STATIC_ASSETS = [
-  './',
   './index.html',
   './css/base.css',
   './css/layout.css',
@@ -24,7 +23,7 @@ const STATIC_ASSETS = [
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png'
-  // 注意：本地 lib/lunar.js 不预缓存，让 SW 运行时决定用 CDN 缓存还是本地文件
+  // 注意：本地 lib/lunar.js 和 ./ 不预缓存，避免 addAll 失败导致 SW 安装受阻
 ];
 
 // ========== 安装：预缓存所有静态资源 ==========
