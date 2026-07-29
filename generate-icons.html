@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生成 PWA 图标</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    display: flex; flex-direction: column; align-items: center; padding: 40px 20px;
+    background: #f5f7fa; color: #333;
+  }
+  h1 { font-size: 24px; margin-bottom: 8px; }
+  p { color: #666; margin-bottom: 24px; }
+  .icons { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px; }
+  .icon-wrap { text-align: center; }
+  canvas { border: 2px dashed #ccc; border-radius: 16px; }
+  .label { margin-top: 8px; font-weight: 600; font-size: 14px; }
+  .btn {
+    padding: 12px 28px; background: #4a90d9; color: #fff; border: none;
+    border-radius: 10px; font-size: 16px; cursor: pointer; font-weight: 600;
+    margin: 6px;
+  }
+  .btn:hover { background: #357abd; }
+  .instructions { background: #fff; padding: 20px; border-radius: 12px; max-width: 500px; margin-top: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .instructions code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>📅 日历记事本 PWA 图标生成器</h1>
+<p>点击下方按钮下载图标，保存到 <code>standalone/icons/</code> 目录</p>
+
+<div class="icons">
+  <div class="icon-wrap">
+    <canvas id="icon192" width="192" height="192"></canvas>
+    <div class="label">icon-192.png</div>
+    <button class="btn" onclick="downloadIcon('icon192', 'icon-192.png')">下载 192px</button>
+  </div>
+  <div class="icon-wrap">
+    <canvas id="icon512" width="512" height="512"></canvas>
+    <div class="label">icon-512.png</div>
+    <button class="btn" onclick="downloadIcon('icon512', 'icon-512.png')">下载 512px</button>
+  </div>
+</div>
+
+<div class="instructions">
+  <strong>📋 使用说明：</strong>
+  <ol>
+    <li>点击按钮下载两个图标文件</li>
+    <li>将文件放入 <code>standalone/icons/</code> 目录</li>
+    <li>图标是带日历 emoji 的圆角方形图案</li>
+    <li>之后可以用专业工具替换为更好的图标</li>
+  </ol>
+</div>
+
+<script>
+function drawIcon(canvasId, size) {
+  var c = document.getElementById(canvasId);
+  var ctx = c.getContext('2d');
+
+  // 背景：圆角矩形
+  var r = size * 0.18;
+  ctx.beginPath();
+  ctx.moveTo(r, 0);
+  ctx.lineTo(size - r, 0);
+  ctx.quadraticCurveTo(size, 0, size, r);
+  ctx.lineTo(size, size - r);
+  ctx.quadraticCurveTo(size, size, size - r, size);
+  ctx.lineTo(r, size);
+  ctx.quadraticCurveTo(0, size, 0, size - r);
+  ctx.lineTo(0, r);
+  ctx.quadraticCurveTo(0, 0, r, 0);
+  ctx.closePath();
+  ctx.fillStyle = '#4a90d9';
+  ctx.fill();
+
+  // 日历 emoji 文字
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = (size * 0.55) + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.fillText('📅', size / 2, size / 2);
+}
+
+drawIcon('icon192', 192);
+drawIcon('icon512', 512);
+
+function downloadIcon(canvasId, filename) {
+  var canvas = document.getElementById(canvasId);
+  canvas.toBlob(function(blob) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, 'image/png');
+}
+</script>
+</body>
+</html>

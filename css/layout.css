@@ -1,0 +1,261 @@
+/* ============================================================
+   layout.css — 应用外壳、工具栏、主布局、响应式、底部导航
+   ============================================================ */
+
+/* ========== App 容器 ========== */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ========== 顶部工具栏 ========== */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+  flex-shrink: 0;
+  gap: 12px;
+  flex-wrap: wrap;
+  z-index: 100;
+}
+.toolbar-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ========== 主布局 ========== */
+.main-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ========== 日历区域 ========== */
+.calendar-section {
+  flex: 1;
+  min-width: 420px;
+  max-width: 580px;
+  padding: 16px 20px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+.month-year {
+  font-size: 19px;
+  font-weight: 700;
+  min-width: 150px;
+  text-align: center;
+  letter-spacing: -0.3px;
+}
+
+/* ========== 节气信息栏 ========== */
+.jieqi-bar {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  flex-shrink: 0;
+  min-height: 18px;
+  line-height: 18px;
+}
+.jieqi-bar .jieqi-item {
+  display: inline-block;
+  margin: 0 6px;
+  font-weight: 500;
+}
+
+/* ========== 详情面板 ========== */
+.detail-section {
+  flex: 1;
+  min-width: 300px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--border);
+  gap: 12px;
+  flex-shrink: 0;
+}
+.detail-header .date-label {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+/* ========== 底部导航栏（手机端） ========== */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--bottom-nav-height);
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  z-index: 200;
+  justify-content: space-around;
+  align-items: center;
+  padding-bottom: var(--safe-bottom);
+}
+.bottom-nav .nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 12px;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 10px;
+  font-family: inherit;
+  transition: color var(--transition);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  min-width: 48px;
+  min-height: 48px;
+}
+.bottom-nav .nav-item .nav-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+.bottom-nav .nav-item .nav-label {
+  font-size: 10px;
+  font-weight: 500;
+}
+.bottom-nav .nav-item.active {
+  color: var(--primary);
+}
+
+/* 中央凸起按钮（添加事件） */
+.bottom-nav .nav-item-primary {
+  position: relative;
+  top: -16px;
+}
+.bottom-nav .nav-item-primary .nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 24px;
+  box-shadow: 0 4px 12px rgba(74, 144, 217, 0.4);
+  transition: all var(--transition);
+}
+.bottom-nav .nav-item-primary:active .nav-icon {
+  transform: scale(0.92);
+  box-shadow: 0 2px 6px rgba(74, 144, 217, 0.3);
+}
+
+/* ========== 响应式断点 ========== */
+
+/* 平板：上下布局，仍用顶部工具栏 */
+@media (max-width: 768px) {
+  .main-layout {
+    flex-direction: column;
+  }
+  .calendar-section {
+    max-width: none;
+    min-width: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    max-height: 55vh;
+    padding: 10px 12px;
+  }
+  .detail-section {
+    min-width: 0;
+    max-height: 45vh;
+    padding: 10px 12px;
+    padding-bottom: 20px;
+  }
+  .toolbar { padding: 8px 12px; }
+  .toolbar-title { font-size: 16px; }
+  .btn { padding: 5px 10px; font-size: 12px; }
+  .month-year { font-size: 17px; min-width: 130px; }
+}
+
+/* 手机端：紧凑日历格 + 底部导航 */
+@media (max-width: 480px) {
+  #app {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .toolbar {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .toolbar-title { font-size: 15px; }
+  .toolbar-actions { gap: 4px; }
+  .toolbar .btn {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .calendar-section {
+    padding: 6px 4px 4px;
+    max-height: 52vh;
+    flex-shrink: 0;
+  }
+  .calendar-header {
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .month-year { font-size: 15px; min-width: 120px; }
+  .jieqi-bar {
+    font-size: 10px;
+    margin-bottom: 4px;
+  }
+
+  .detail-section {
+    padding: 8px 10px;
+    padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + 12px);
+  }
+
+  /* 显示底部导航 */
+  .bottom-nav {
+    display: flex;
+  }
+
+  /* 隐藏顶部工具栏中的某些按钮（移动到底部导航） */
+  .toolbar .toolbar-actions { display: none; }
+
+  /* 主布局去掉底部padding为导航留空间 */
+  .main-layout {
+    padding-bottom: 0;
+  }
+}
