@@ -51,7 +51,7 @@ function getMonthLunarData(year, month) {
       // 传统节日
       var festivals = lunar.getFestivals() || [];
 
-      // 法定节假日
+      // 法定节假日（使用库内置数据，通过 CDN 更新保持最新）
       var holidayName = null;
       var isWorkDay = false;
       try {

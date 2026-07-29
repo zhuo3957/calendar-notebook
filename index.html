@@ -114,6 +114,13 @@
         <span style="font-size:12px;color:var(--text-muted)">编辑事件分类标签</span>
       </div>
 
+      <div class="category-item" style="margin-top: 6px;">
+        <span class="cat-icon">📅</span>
+        <span class="cat-name">节假日数据</span>
+        <span style="font-size:12px;color:var(--text-muted)" id="lunarStatus">加载中...</span>
+        <button class="btn btn-sm btn-primary" onclick="checkHolidayUpdate(true)" style="margin-left:8px;flex-shrink:0">🔄 检查更新</button>
+      </div>
+
       <div style="text-align:center; margin-top: 32px; color: var(--text-muted); font-size: 12px;">
         📅 日历记事本 v2.0<br>
         农历 · 节气 · 节假日 · 事件记录<br>
@@ -221,6 +228,8 @@
     <span class="nav-label">更多</span>
   </button>
 </nav>
+
+<!-- ========== 节假日编辑弹窗 ========== -->
 
 <!-- Toast 容器 -->
 <div id="toastContainer"></div>

@@ -111,6 +111,89 @@ function toggleLunar() {
   renderCalendar();
 }
 
+// ==================== CDN 节假日更新 ====================
+
+var LUNAR_CDN_URL = 'https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js';
+var LUNAR_CACHE_KEY = '/__lunar_cdn__/lunar.js';
+var UPDATE_CHECK_DAYS = 30; // 30天内不重复检查
+
+/**
+ * 检查节假日数据更新
+ * @param {boolean} force - 是否强制检查（忽略30天冷却期）
+ */
+function checkHolidayUpdate(force) {
+  var lastCheck = localStorage.getItem('lunar_last_check');
+
+  if (!force && lastCheck) {
+    var daysSince = (Date.now() - parseInt(lastCheck)) / (1000 * 60 * 60 * 24);
+    if (daysSince < UPDATE_CHECK_DAYS) {
+      updateLunarStatus('已是最新（' + Math.floor(daysSince) + '天前更新）');
+      return;
+    }
+  }
+
+  updateLunarStatus('正在检查更新...');
+  var statusEl = document.getElementById('lunarStatus');
+
+  fetch(LUNAR_CDN_URL)
+    .then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.text();
+    })
+    .then(function (content) {
+      // 验证是有效的 JS 文件（包含 Solar 定义）
+      if (content.indexOf('Solar') < 0) throw new Error('文件格式异常');
+
+      // 存入 Cache API，Service Worker 会优先使用它
+      return caches.open('calendar-notebook-v1').then(function (cache) {
+        var resp = new Response(content, {
+          headers: { 'Content-Type': 'application/javascript' }
+        });
+        return cache.put(new Request(LUNAR_CACHE_KEY), resp);
+      }).then(function () {
+        // 记录更新时间
+        var now = Date.now();
+        localStorage.setItem('lunar_last_check', now.toString());
+        localStorage.setItem('lunar_cdn_updated', now.toString());
+        updateLunarStatus('✅ 已更新！刷新页面生效');
+        toast('✅ 节假日数据已更新！刷新页面后生效');
+
+        // 2秒后自动刷新
+        setTimeout(function () { location.reload(); }, 2000);
+      });
+    })
+    .catch(function (err) {
+      updateLunarStatus('⚠️ 网络不可用，使用本地数据');
+      toast('⚠️ 网络不可用，节假日数据未更新');
+      console.warn('节假日更新失败:', err.message);
+    });
+}
+
+/**
+ * 更新设置页的节假日状态显示
+ */
+function updateLunarStatus(msg) {
+  var el = document.getElementById('lunarStatus');
+  if (el) el.textContent = msg;
+}
+
+/**
+ * 初始化节假日状态显示
+ */
+function initLunarStatus() {
+  var cdnUpdated = localStorage.getItem('lunar_cdn_updated');
+  if (cdnUpdated) {
+    var daysAgo = Math.floor((Date.now() - parseInt(cdnUpdated)) / (1000 * 60 * 60 * 24));
+    if (daysAgo === 0) {
+      updateLunarStatus('✅ 今天更新过');
+    } else {
+      updateLunarStatus('✅ ' + daysAgo + '天前更新');
+    }
+  } else {
+    updateLunarStatus('📦 使用内置数据');
+  }
+}
+
 // ==================== 键盘快捷键 ====================
 
 function initKeyboard() {
@@ -206,11 +289,17 @@ function init() {
     lunarToggleEl.textContent = state.showLunar ? '✅ 显示农历/节气/节日' : '☐ 显示农历/节气/节日';
   }
 
+  // 显示节假日数据状态
+  initLunarStatus();
+
   // 首次渲染
   renderAll();
 
   // 自动选中今天
   setTimeout(function () { goToday(); }, 100);
+
+  // 启动时自动检查节假日更新（静默，不强制）
+  setTimeout(function () { checkHolidayUpdate(false); }, 2000);
 
   console.log('📅 日历记事本已就绪');
   console.log('  功能：农历 · 二十四节气 · 节假日 · 事件记录 · 年度统计');
