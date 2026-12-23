@@ -1,0 +1,23 @@
+# 依赖与构建产物
+node_modules/
+out/
+client/node_modules/
+client/dist/
+
+# Android 构建产物与本地配置
+client/android/.gradle/
+client/android/build/
+client/android/app/build/
+client/android/local.properties
+client/android/.idea/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# 日志与本地文件
+*.log
+calendar-data.json
+
+# 本地 AI / 编辑器私有配置
+.claude/

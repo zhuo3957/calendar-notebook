@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">日历记事本</string>
+    <string name="title_activity_main">日历记事本</string>
+    <string name="package_name">com.zhuo.calendarnotebook</string>
+    <string name="custom_url_scheme">com.zhuo.calendarnotebook</string>
+</resources>

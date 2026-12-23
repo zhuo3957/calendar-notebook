@@ -1,0 +1,11 @@
+{
+  "appId": "com.zhuo.calendarnotebook",
+  "appName": "日历记事本",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

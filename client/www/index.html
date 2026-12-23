@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>📅 日历记事本</title>
+<meta name="description" content="支持农历、节气和节假日的日历记事本">
+<meta name="theme-color" content="#4a90d9">
+
+<!-- Favicon -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📅</text></svg>">
+
+<!-- Stylesheets -->
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ========== 顶部工具栏（桌面/平板可见） ========== -->
+  <div class="toolbar">
+    <div class="toolbar-title">📅 日历记事本</div>
+    <div class="toolbar-actions">
+      <button class="btn btn-ghost" onclick="showStats()" title="年度统计">📊 统计</button>
+      <button class="btn btn-ghost" onclick="showCategoryManager()" title="管理分类">🏷️ 分类</button>
+      <button class="btn btn-ghost" onclick="exportData()" title="导出数据">📤 导出</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('importFileInput').click()" title="导入数据">📥 导入</button>
+    </div>
+  </div>
+
+  <!-- 隐藏的文件导入 input -->
+  <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importData(this)">
+
+  <!-- ========== 主日历视图 ========== -->
+  <div id="mainCalendar" class="main-layout">
+
+    <!-- 左侧日历 -->
+    <div class="calendar-section" id="calendarSection">
+      <div class="calendar-header">
+        <button class="nav-btn" onclick="prevMonth()" title="上一月" aria-label="上一月">◀</button>
+        <span class="month-year" id="monthYear"></span>
+        <button class="nav-btn" onclick="nextMonth()" title="下一月" aria-label="下一月">▶</button>
+        <button class="btn btn-sm btn-ghost" onclick="goToday()" style="margin-left:8px" title="回到今天">📍 今天</button>
+      </div>
+      <!-- 节气信息栏 -->
+      <div class="jieqi-bar" id="jieqiBar"></div>
+      <!-- 日历网格 -->
+      <div class="calendar-grid" id="calendarGrid">
+        <div class="day-header">日</div><div class="day-header">一</div>
+        <div class="day-header">二</div><div class="day-header">三</div>
+        <div class="day-header">四</div><div class="day-header">五</div>
+        <div class="day-header">六</div>
+      </div>
+    </div>
+
+    <!-- 右侧详情 -->
+    <div class="detail-section">
+      <div class="detail-header">
+        <span class="date-label" id="selectedDateLabel">选择日期</span>
+        <button class="btn btn-primary btn-sm" onclick="showAddEventForm()">＋ 添加事件</button>
+      </div>
+      <div class="event-list" id="eventList">
+        <div class="empty-hint">👆<br>点击日历中的日期<br>查看当天事件</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 统计视图（底部 Tab 切换） ========== -->
+  <div id="mainStats" style="display:none; flex: 1; overflow-y: auto; padding: 20px;">
+    <div class="stats-year-selector">
+      <button class="nav-btn" onclick="changeStatsYear(-1)">◀</button>
+      <span class="stats-year" id="statsYear">2026</span>
+      <button class="nav-btn" onclick="changeStatsYear(1)">▶</button>
+    </div>
+    <div id="statsContent"></div>
+  </div>
+
+  <!-- ========== 设置视图 ========== -->
+  <div id="mainSettings" style="display:none; flex: 1; overflow-y: auto; padding: 20px;">
+    <div style="max-width: 400px; margin: 0 auto;">
+      <h2 style="margin-bottom: 20px; font-size: 20px;">⚙️ 设置</h2>
+
+      <div class="category-item" style="cursor: pointer;" onclick="toggleLunar()">
+        <span class="cat-icon">🌙</span>
+        <span class="cat-name" id="lunarToggle">✅ 显示农历/节气/节日</span>
+      </div>
+
+      <div class="category-item" style="cursor: pointer; margin-top: 6px;" onclick="exportData()">
+        <span class="cat-icon">📤</span>
+        <span class="cat-name">导出数据</span>
+        <span style="font-size:12px;color:var(--text-muted)">备份为 JSON 文件</span>
+      </div>
+
+      <div class="category-item" style="cursor: pointer; margin-top: 6px;" onclick="document.getElementById('importFileInput').click()">
+        <span class="cat-icon">📥</span>
+        <span class="cat-name">导入数据</span>
+        <span style="font-size:12px;color:var(--text-muted)">从 JSON 文件恢复</span>
+      </div>
+
+      <div class="category-item" style="cursor: pointer; margin-top: 6px;" onclick="showCategoryManager()">
+        <span class="cat-icon">🏷️</span>
+        <span class="cat-name">管理分类</span>
+        <span style="font-size:12px;color:var(--text-muted)">编辑事件分类标签</span>
+      </div>
+
+      <div class="category-item" style="margin-top: 6px;">
+        <span class="cat-icon">📅</span>
+        <span class="cat-name">节假日数据</span>
+        <span style="font-size:12px;color:var(--text-muted)" id="lunarStatus">加载中...</span>
+        <button class="btn btn-sm btn-primary" onclick="checkHolidayUpdate(true)" style="margin-left:8px;flex-shrink:0">🔄 检查更新</button>
+      </div>
+
+      <div style="text-align:center; margin-top: 32px; color: var(--text-muted); font-size: 12px;">
+        📅 日历记事本 v2.0<br>
+        农历 · 节气 · 节假日 · 事件记录<br>
+        <span style="opacity:0.6">Windows · Android · 离线可用</span>
+      </div>
+
+      <div style="text-align:center; margin-top: 16px;">
+        <button class="btn btn-ghost" onclick="closeSettings()">← 返回日历</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /#app -->
+
+<!-- ========== 事件编辑弹窗 ========== -->
+<div class="modal-overlay" id="eventModal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="eventModalTitle">添加事件</span>
+      <button class="close-btn" onclick="closeEventModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="eventId">
+      <div class="form-group">
+        <label>事件标题</label>
+        <input type="text" id="eventTitle" placeholder="例如：吃火锅、爬香山、去三亚…" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>分类标签</label>
+        <select id="eventCategory"></select>
+      </div>
+      <div class="form-group">
+        <label>日期</label>
+        <input type="date" id="eventDate">
+      </div>
+      <div class="form-group">
+        <label>备注（可选）</label>
+        <textarea id="eventNote" rows="2" placeholder="和谁一起、花了多少钱…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEventModal()">取消</button>
+      <button class="btn btn-danger" id="deleteEventBtn" style="display:none;margin-right:auto" onclick="deleteEvent()">🗑 删除</button>
+      <button class="btn btn-primary" onclick="saveEvent()">💾 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 分类管理弹窗 ========== -->
+<div class="modal-overlay" id="categoryModal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <span>🏷️ 管理分类标签</span>
+      <button class="close-btn" onclick="closeCategoryModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="categoryList"></div>
+      <div class="category-add-form">
+        <input type="text" id="newCatName" placeholder="分类名称" autocomplete="off">
+        <input type="text" id="newCatIcon" placeholder="🎯 emoji" style="width:90px" maxlength="4" autocomplete="off">
+        <input type="color" id="newCatColor" value="#4a90d9">
+        <button class="btn btn-primary btn-sm" onclick="addCategory()">＋ 添加</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 统计面板弹窗（桌面端弹窗模式） ========== -->
+<div class="modal-overlay" id="statsModal" style="display:none">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span>📊 年度统计</span>
+      <button class="close-btn" onclick="closeStatsModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="stats-year-selector">
+        <button class="nav-btn" onclick="changeStatsYear(-1)">◀</button>
+        <span class="stats-year" id="statsYearModal">2026</span>
+        <button class="nav-btn" onclick="changeStatsYear(1)">▶</button>
+      </div>
+      <div id="statsContentModal"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 底部导航栏（手机端） ========== -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-tab="calendar" onclick="switchTab('calendar')">
+    <span class="nav-icon">📅</span>
+    <span class="nav-label">日历</span>
+  </button>
+  <button class="nav-item" data-tab="stats" onclick="switchTab('stats')">
+    <span class="nav-icon">📊</span>
+    <span class="nav-label">统计</span>
+  </button>
+  <button class="nav-item nav-item-primary" data-tab="add" onclick="switchTab('add')">
+    <span class="nav-icon">＋</span>
+  </button>
+  <button class="nav-item" data-tab="categories" onclick="switchTab('categories')">
+    <span class="nav-icon">🏷️</span>
+    <span class="nav-label">分类</span>
+  </button>
+  <button class="nav-item" data-tab="more" onclick="switchTab('more')">
+    <span class="nav-icon">⋮</span>
+    <span class="nav-label">更多</span>
+  </button>
+</nav>
+
+<!-- ========== 节假日编辑弹窗 ========== -->
+
+<!-- Toast 容器 -->
+<div id="toastContainer"></div>
+
+<!-- ========== 脚本加载（按依赖顺序） ========== -->
+<!-- 农历库 -->
+<script src="lib/lunar.js" defer></script>
+
+<!-- 基础工具 -->
+<script src="js/utils.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/lunar-helper.js" defer></script>
+
+<!-- 功能模块 -->
+<script src="js/calendar.js" defer></script>
+<script src="js/events.js" defer></script>
+<script src="js/stats.js" defer></script>
+<script src="js/gestures.js" defer></script>
+
+<!-- 主入口（必须最后加载） -->
+<script src="js/app.js" defer></script>
+
+</body>
+</html>
