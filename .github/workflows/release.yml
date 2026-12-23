@@ -98,7 +98,7 @@ jobs:
         working-directory: client/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --init-script maven-mirror.init.gradle
 
       - name: Collect APK
         run: |

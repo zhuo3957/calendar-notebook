@@ -1,0 +1,31 @@
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+// Maven Central 官方仓库在 CI 共享 IP 上经常返回 429，这里统一替换为 Google 官方镜像
+def MIRROR_URL = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def CENTRAL_PREFIXES = [
+    'https://repo.maven.apache.org/maven2',
+    'https://repo1.maven.org/maven2',
+]
+
+def useMirror = { repos ->
+    repos.all { repo ->
+        if (repo instanceof MavenArtifactRepository) {
+            def url = repo.url.toString()
+            if (CENTRAL_PREFIXES.any { url.startsWith(it) }) {
+                repo.url = MIRROR_URL
+            }
+        }
+    }
+}
+
+settingsEvaluated { settings ->
+    useMirror(settings.pluginManagement.repositories)
+    useMirror(settings.dependencyResolutionManagement.repositories)
+}
+
+allprojects { project ->
+    buildscript {
+        useMirror(repositories)
+    }
+    useMirror(project.repositories)
+}
